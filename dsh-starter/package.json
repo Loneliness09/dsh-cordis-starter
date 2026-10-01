@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "license": "MIT",
   "description": "从零上手 Cordis 框架与 DeepSeek Harness 插件开发（面向有 Python/Java 背景、初次接触 TypeScript 的开发者）",
   "scripts": {
     "link": "node scripts/link-deps.mjs",

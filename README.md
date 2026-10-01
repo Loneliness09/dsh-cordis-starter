@@ -119,8 +119,14 @@ npm run s1:01
 
 ## 许可
 
-本仓库自己的代码（`dsh-starter/`、`research/`）随你使用。
+本仓库自己的代码（`dsh-starter/`、`research/`）以 [MIT](LICENSE) 许可发布，
+Copyright (c) 2026 Jarvis Sun。
 
-它讨论和引用的第三方代码各自归其作者：`cordis` / `cosmokit` / `schemastery`
-是 Shigma 的 MIT 作品，DeepSeek Harness 及其 `dsh-*` 包是 DeepSeek 的 MIT 作品，
-上游在 [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)。
+它讨论和引用的第三方代码各自归其作者，也都是 MIT：
+
+- `cordis` / `cosmokit` / `schemastery` —— Copyright (c) 2021-present Shigma
+- DeepSeek Harness 及其 `dsh-*` 包 —— Copyright (c) 2026 DeepSeek，
+  上游在 [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)
+
+这些包**不随本仓库分发**，而是由 `npm run extract-source` 从你本机安装的
+DeepSeek Harness 中解出（见「为什么 `reference/` 不在仓库里」）。

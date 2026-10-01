@@ -4,6 +4,7 @@
   "private": true,
   "description": "dsh-starter 阶段 3 的示例插件：给每个 agent 提供本会话的工具使用统计",
   "type": "module",
+  "license": "MIT",
 
   "//exports": "DSH 的 Loader 通过包的入口去 import 插件，所以这里必须指到编译产物。",
   "exports": {

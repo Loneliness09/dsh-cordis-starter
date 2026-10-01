@@ -1,1 +1,15 @@
-{"name":"tsc-probe","private":true,"type":"module","dependencies":{"typescript":"^5.9.3"},"devDependencies":{"@standard-schema/spec":"^1.1.0","@types/node":"^22.20.4"}}
+{
+  "name": "dsh-starter-toolchain",
+  "version": "1.0.0",
+  "private": true,
+  "description": "dsh-starter 的构建工具链：TypeScript 编译器与 Node 类型定义。单独放一个子项目，是为了避免在项目根跑 npm install 时，把 node_modules 里那 283 个手建的 junction 当成「多余的包」剪掉。",
+  "type": "module",
+  "license": "MIT",
+  "dependencies": {
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@standard-schema/spec": "^1.1.0",
+    "@types/node": "^22.20.4"
+  }
+}
