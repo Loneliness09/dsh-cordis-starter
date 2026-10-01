@@ -1,0 +1,13 @@
+{
+  "//": "只做类型检查（不产出文件），把 src/ 和 test/ 一起检查。用法：npm run s3:check",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "rootDir": ".",
+
+    "types": ["node"],
+    "typeRoots": ["../toolchain/node_modules/@types"]
+  },
+  "include": ["src/**/*.ts", "src/**/*.d.ts", "test/**/*.ts"]
+}

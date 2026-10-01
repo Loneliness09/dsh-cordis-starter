@@ -1,0 +1,1 @@
+{"name":"tsc-probe","private":true,"type":"module","dependencies":{"typescript":"^5.9.3"},"devDependencies":{"@standard-schema/spec":"^1.1.0","@types/node":"^22.20.4"}}

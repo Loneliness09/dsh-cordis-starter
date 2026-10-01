@@ -1,0 +1,88 @@
+# ============================================================================
+# @local/dsh-starter-lab 的组合包补丁
+# ============================================================================
+#
+# 这个文件是「组合包（bundle）」的核心：它声明"装了我这个包之后，
+# 往 profile 的插件树里插一行什么"。
+#
+# 文件格式必须是**顶层 YAML 数组**，每一项是一条 patch 指令。
+# 合法的键只有三个是保留的：`id`、`insert`、`name`；其余键会原样写到目标行上
+# （`disabled`、`group`、`isolate`、`inject`、`intercept`，以及任意自定义键）。
+# 语义实现在 cordis-plugin-include 的 applyEntryPatches()，
+# `dsh --dump-config` 也调同一个函数 —— 所以 dump 出来的东西不会和真正启动时不一致。
+#
+# 两条最重要的规则，务必记住：
+#
+#   ① `- insert:` 不带 `id` → 追加到**顶层**（也就是 profile 插件树的末尾）。
+#      `- insert:` 带 `id` → 那个 id 必须是一个 `group: true` 的行，
+#      否则会打印警告 "entry ... is not a group" 然后**静默跳过**。
+#
+#   ② 非 insert 的 patch（直接写 `- id: 某行` 加字段）是**整体替换**那个字段，
+#      **不做深合并**。也就是说 `config` 一旦被 patch，就是整个换掉。
+#      "我明明只改了 maxRows，为什么别的配置项都没了？" —— 就是这个原因。
+#
+# 层级顺序（后者覆盖前者，按行 id）：
+#   bundle 的 patch（按 dsh.profile.bundles 里的顺序）
+#     → profile 的 cordis.patch.yml
+#       → $DSH_HOME/cordis.patch.yml
+#         → --patch 命令行覆盖
+
+- insert:
+    # 行 id：在整棵插件树里必须唯一，也是以后用 patch 精确改这一行的地址。
+    - id: starter-lab
+
+      # name 是**模块说明符**，Loader 会 import 它。
+      # 可以是包名、相对路径、file: URL，或 `cordis:` 开头的内置名。
+      # 我们这个包靠 profile 的 node_modules 里的 junction 解析。
+      name: '@local/dsh-starter-lab'
+
+      # config 会原样传给插件的 apply(ctx, config)。
+      # 注意它会先经过我们导出的 Config schema 校验（这行没写的字段用 schema 默认值）。
+      config:
+        # 空数组 = 统计全部工具
+        track: []
+        maxRows: 10
+
+# ============================================================================
+# 为什么插在"顶层"（profile 层）而不是某个 agent preset 里？
+# ============================================================================
+#
+# DSH 里有两个插件树，选错位置是新手最常见的困惑：
+#
+#   ① profile 树（本文件用的就是这个）
+#      —— Host 平面。共享服务都在这里：`@deepseek-ai/dsh-tools`（提供 ctx.tools）、
+#         `dsh-system-prompt`、`dsh-llm`、`dsh-session` ……
+#      在 profile 层调 ctx.tools.register() 注册的是**全局工具**，所有 agent 都看得到。
+#      我们查过合成树：`- id: tools / name: '@deepseek-ai/dsh-tools'` 就在 profile 顶层
+#      （dsh-base 提供的），所以在顶层插入的插件能直接 inject ['tools']。
+#
+#   ② agent preset 树
+#      —— 每个 `@deepseek-ai/dsh-agent-preset` 声明里的 `config.plugins` 是**独立的**树。
+#      官方给"面向模型的工具"推荐的落点是这里：它能让工具只对使用该 preset 的 agent 可见，
+#      也是 DSH 出厂工具的实际挂法（dsh-web-app 故意把 profile 层的那几份设成 disabled）。
+#
+# 我们选 ①，因为入门阶段它最简单、最不容易被上游改动弄坏。
+#
+# 如果以后要改成 preset 作用域，**不要**写 `- id: preset-standard` + `insert:` ——
+# `preset-standard` 不是 `group: true` 的行（它的 config 是 {id, order, plugins} 对象），
+# 那样会被静默跳过。官方文档（dsh-agent-preset 的
+# skills/editing-cordis-compositions/SKILL.md）给了两条正路：
+#
+#   A. 新建一个自己的 preset（推荐）：
+#        - insert:
+#            - id: preset-my-review
+#              name: '@deepseek-ai/dsh-agent-preset'
+#              config:
+#                id: my-review
+#                name: My Review
+#                order: 10
+#                plugins:
+#                  - id: persona
+#                    name: '@deepseek-ai/dsh-persona'
+#                  - id: starter-lab
+#                    name: '@local/dsh-starter-lab'
+#      然后在会话里选用这个 preset。
+#
+#   B. 覆盖出厂的 preset-standard —— 但必须把它的 `config` **整个重写**一遍
+#      （id / order / plugins 全都要重新列出来）。上游一改这个 preset，
+#      你的覆盖就会把它变旧。除非确实必要，别用这条。

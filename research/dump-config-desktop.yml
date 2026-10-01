@@ -1,0 +1,7 @@
+﻿DeepSeek Harness.exe : error: profile "desktop" is managed exclusively by the Electron application
+所在位置 行:6 字符: 1
++ & $exe --expose-internals $script --profile desktop --dump-config 2>& ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (error: profile ...ron application:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

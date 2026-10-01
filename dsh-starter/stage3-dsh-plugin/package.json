@@ -1,0 +1,32 @@
+{
+  "name": "@local/dsh-starter-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "dsh-starter 阶段 3 的示例插件：给每个 agent 提供本会话的工具使用统计",
+  "type": "module",
+
+  "//exports": "DSH 的 Loader 通过包的入口去 import 插件，所以这里必须指到编译产物。",
+  "exports": {
+    ".": "./dist/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "cordis.patch.yml"],
+
+  "//dsh": "bundle.patch 是「这个包是一个可安装组合包」的唯一凭据。Loader 会读这个 YAML 文件，把里面的行插进 profile 的插件树。",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+
+  "//devDependencies": "构建工具不是运行期依赖 —— DSH 只加载 dist/index.js。",
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+
+  "//scripts": "这些脚本要从 dsh-starter 根目录调用（见根 package.json 的 s3:build / s3:smoke）。",
+  "scripts": {
+    "build": "node ../toolchain/node_modules/typescript/bin/tsc -p tsconfig.json",
+    "check": "node ../toolchain/node_modules/typescript/bin/tsc -p tsconfig.check.json"
+  }
+}

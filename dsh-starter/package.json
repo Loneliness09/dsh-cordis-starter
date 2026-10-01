@@ -1,0 +1,34 @@
+{
+  "name": "dsh-starter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "从零上手 Cordis 框架与 DeepSeek Harness 插件开发（面向有 Python/Java 背景、初次接触 TypeScript 的开发者）",
+  "scripts": {
+    "link": "node scripts/link-deps.mjs",
+    "types:framework": "node scripts/build-types.mjs",
+    "setup": "npm run link && npm run types:framework",
+    "check": "node toolchain/node_modules/typescript/bin/tsc -p tsconfig.json",
+    "extract-source": "python scripts/extract-dsh-source.py",
+
+    "s1:01": "node --experimental-strip-types --no-warnings stage1-typescript/01-values-and-types.ts",
+    "s1:02": "node --experimental-strip-types --no-warnings stage1-typescript/02-interfaces-and-classes.ts",
+    "s1:03": "node --experimental-strip-types --no-warnings stage1-typescript/03-generics.ts",
+    "s1:04": "node --experimental-strip-types --no-warnings stage1-typescript/04-async.ts",
+    "s1:05": "node --experimental-strip-types --no-warnings stage1-typescript/05-modules-and-augmentation.ts",
+
+    "s2:01": "node --experimental-strip-types --no-warnings stage2-cordis/01-context-and-plugin.ts",
+    "s2:02": "node --experimental-strip-types --no-warnings stage2-cordis/02-service-and-inject.ts",
+    "s2:03": "node --experimental-strip-types --no-warnings stage2-cordis/03-events.ts",
+    "s2:04": "node --experimental-strip-types --no-warnings stage2-cordis/04-effects-and-dispose.ts",
+    "s2:05": "node --experimental-strip-types --no-warnings stage2-cordis/05-config-schema.ts",
+    "s2:06": "node --experimental-strip-types --no-warnings stage2-cordis/06-composition.ts",
+
+    "s3:build": "node toolchain/node_modules/typescript/bin/tsc -p stage3-dsh-plugin/tsconfig.json",
+    "s3:check": "node toolchain/node_modules/typescript/bin/tsc -p stage3-dsh-plugin/tsconfig.check.json",
+    "s3:smoke": "node --experimental-strip-types --no-warnings stage3-dsh-plugin/test/smoke.ts",
+    "s3:verify": "node stage3-dsh-plugin/verify-compose.mjs",
+    "s3:verify:boot": "node stage3-dsh-plugin/verify-boot.mjs",
+    "s3:install": "node stage3-dsh-plugin/install.mjs"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "//": "从一个包的 TypeScript 源码生成纯类型声明（.d.ts），供本项目的严格类型检查使用。",
+  "//why": "Cordis 源码本身使用了 const enum / namespace / 参数属性等『不可擦除语法』，并且没有开 strict。我们不想让框架内部的写法影响你自己代码的严格度，所以先用宽松配置把类型抽出来，再用根 tsconfig 严格检查你的代码。",
+  "compilerOptions": {
+    "noCheck": true,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "skipLibCheck": true,
+    "types": [],
+    "typeRoots": []
+  },
+  "include": [
+    "../node_modules/@deepseek-ai/cordis/src/**/*.ts",
+    "../node_modules/@deepseek-ai/cosmokit/src/**/*.ts",
+    "../node_modules/@deepseek-ai/schemastery/src/**/*.ts"
+  ]
+}

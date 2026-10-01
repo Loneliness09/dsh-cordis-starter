@@ -1,0 +1,35 @@
+{
+  "//": "把插件的 TypeScript 源码编译成 index.js（bundle 的入口）。用法：npm run s3:build",
+  "//why": "DSH 不做 TypeScript 编译，Loader 只 import 包的入口文件。所以源码放 src/，产物放 dist/。",
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+
+    "types": [],
+    "typeRoots": [],
+    "baseUrl": ".",
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+
+    "rootDir": "./src",
+    "outDir": "./dist",
+
+    "paths": {
+      "@deepseek-ai/cordis": ["../.types/cordis/src/index.d.ts"],
+      "@deepseek-ai/cosmokit": ["../.types/cosmokit/src/index.d.ts"],
+      "@deepseek-ai/schemastery": ["../.types/schemastery/src/index.d.ts"],
+      "@deepseek-ai/dsh-tools": ["./src/types/dsh-tools.d.ts"],
+      "@standard-schema/spec": ["../toolchain/node_modules/@standard-schema/spec/dist/index.d.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.d.ts"]
+}

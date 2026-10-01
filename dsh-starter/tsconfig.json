@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+
+    "types": ["node"],
+    "typeRoots": ["./toolchain/node_modules/@types"],
+    "baseUrl": ".",
+
+    "strict": true,
+    "noEmit": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+
+    "erasableSyntaxOnly": true,
+
+    "paths": {
+      "@deepseek-ai/cordis": ["./.types/cordis/src/index.d.ts"],
+      "@deepseek-ai/cosmokit": ["./.types/cosmokit/src/index.d.ts"],
+      "@deepseek-ai/schemastery": ["./.types/schemastery/src/index.d.ts"],
+      "@standard-schema/spec": ["./toolchain/node_modules/@standard-schema/spec/dist/index.d.ts"]
+    }
+  },
+  "include": ["stage1-typescript/**/*.ts", "stage2-cordis/**/*.ts"]
+}

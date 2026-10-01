@@ -1,0 +1,50 @@
+# ══════════════════════════════════════════════════════════════════════════
+# 从 app.asar 解出来的 DSH / Cordis 源码 —— 不入库
+# ══════════════════════════════════════════════════════════════════════════
+#
+# 26.7 MB、283 个包。**不是不能提交**（它们全是 MIT 许可，上游也在
+# github.com/deepseek-ai/deepseek-harness 公开），而是不该提交：
+#
+#   ① 它是可以一键再生的 —— `npm run extract-source` 会从本机安装的
+#      DeepSeek Harness 里重新解出来，永远和你的 DSH 版本一致；
+#   ② 官方有权威来源，vendor 一份只会随时间过期；
+#   ③ 仓库体积能从 ~27 MB 降到 ~1 MB。
+#
+# 克隆仓库后的正确做法见 README 的「快速开始」。
+/reference/
+
+# ══════════════════════════════════════════════════════════════════════════
+# node_modules —— 不入库
+# ══════════════════════════════════════════════════════════════════════════
+#
+# 本项目里 dsh-starter/node_modules/@deepseek-ai/* 那 283 个条目**全是
+# junction（链接）**，由 `npm run link` 一秒重建，本身占 0 字节。
+# 真正需要入库的依赖只有 toolchain/ 下那一个（typescript + @types/node）。
+node_modules/
+
+# 类型声明：由 `npm run types:framework` 从框架的 TS 源码生成
+.types/
+**/.types/
+
+# 验证脚本的临时产物（真 dsh 合成 / 真 DSH 启动）
+.verify/
+.verify-boot/
+**/.verify/
+**/.verify-boot/
+
+# 插件编译产物（`npm run s3:build` 从 src/index.ts 生成）
+dsh-starter/stage3-dsh-plugin/dist/
+
+# npm 缓存（我们把它指到工作区里，避免写系统目录）
+.npm-cache/
+
+# install.mjs 给 profile 的 package.json 留的备份
+*.dsh-starter-backup
+
+# 编辑器与系统垃圾
+.history/
+Thumbs.db
+.DS_Store
+desktop.ini
+__pycache__/
+*.pyc

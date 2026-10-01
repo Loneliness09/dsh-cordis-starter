@@ -1,0 +1,14 @@
+# 启动探针的组合包补丁。
+#
+# 它只做一件事：把探针插件插到 profile 顶层。
+# 探针自己声明了 `inject: ['lab']`，而 `lab` 是 dsh-starter-lab 提供的服务 ——
+# 所以探针能跑起来，就等价于"我们的插件已经被真实 DSH 装载并注册了服务"。
+#
+# 注意 `config.output`：探针会把结论写进这个文件。
+# 真正的路径由 verify-boot.mjs 通过环境变量 DSH_STARTER_PROBE_OUTPUT 注入，
+# 这里留空 —— 探针优先读环境变量，所以不必改写这个源文件。
+- insert:
+    - id: boot-probe
+      name: '@local/dsh-boot-probe'
+      config:
+        output: ''

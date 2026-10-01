@@ -1,0 +1,16 @@
+{
+  "name": "@local/dsh-boot-probe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "验证用的启动探针：证明真实 DSH 进程装载了 dsh-starter 的示例插件",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
