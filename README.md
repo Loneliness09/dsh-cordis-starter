@@ -36,9 +36,13 @@ reference/            ← 不入库。由 npm run extract-source 从本机 DSH �
 本机装有 DeepSeek Harness、Python 3（只需标准库）。
 
 ```powershell
-# 1) 解出 DSH 源码（约 27 MB，是后面一切的基础）
 cd dsh-starter
-npm run extract-source
+
+# 1) 准备参考源码（两份：克隆的真 TS 源码 + 本机 asar 解出的编译产物）
+#    reference/ 不入库，clone 仓库后必须先跑这一步，否则文档里的链接全是 404
+npm run fetch-source
+#    GitHub 直连不通时加代理（端口换成你自己的）：
+#    node scripts/fetch-source.mjs --proxy http://127.0.0.1:7897
 
 # 2) 建依赖链接 + 从框架源码生成类型声明
 npm run setup
@@ -55,15 +59,26 @@ npm run s1:01
 
 ## 为什么 `reference/` 不在仓库里
 
-`npm run extract-source` 会把 DeepSeek Harness 安装目录里 `app.asar` 中的
-283 个包解到 `reference/dsh-packages/`，里面有两个宝藏：
+`npm run fetch-source` 会准备**两份**源码，分工不同：
 
-- **`cordis/src/*.ts`** —— Cordis 框架的**完整 TypeScript 源码**（约 1300 行），
-  不是编译产物，框架的全部机制都能直接读懂
-- 289 个官方包，**每个都带中文文档**，还有 DSH 官方给自家 agent 用的
-  「怎么写插件」技能（含模板和参考文档）
+| 位置 | 来源 | 形态 | 用途 |
+|---|---|---|---|
+| `reference/deepseek-harness/` | GitHub 克隆 | **真 TS 源码 + 4207 篇设计文档** | **读** —— 阅读地图、注释、流程图都基于它 |
+| `reference/dsh-packages/` | 本机 `app.asar` 解出 | 编译后 JS，283 包 | **跑** —— `node_modules` 的 junction 指向它 |
 
-它不入库有三个原因：可以一键再生、永远和你的 DSH 版本一致、避免 vendor 上游代码。
+它不入库有三个原因：可以一键再生、永远和你的 DSH 版本一致、避免 vendor 上游代码
+（一共 184 MB）。
+
+**但两者对"能不能跑"的影响不一样**（实测过）：
+
+| 你想 | 需要 | 需要网络 |
+|---|---|---|
+| 跑阶段 1（纯 TS 示例） | 什么都不用 | 否 |
+| 跑阶段 2/3、类型检查 | 只要 `dsh-packages`（本机 asar） | 否 |
+| 点开文档里的源码链接 | 还要 `deepseek-harness`（克隆） | 是 |
+
+也就是说 **GitHub 连不上不耽误学**，只耽误你点源码链接。离线时：
+`node scripts/fetch-source.mjs --skip-clone`
 （顺便说：它们**全是 MIT 许可** —— `dsh-*` 包是 `Copyright (c) 2026 DeepSeek`，
 `cordis`/`cosmokit`/`schemastery` 是 `Copyright (c) 2021-present Shigma` ——
 所以不提交是工程选择，不是许可限制。）

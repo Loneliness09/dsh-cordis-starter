@@ -1,4 +1,15 @@
-"""一键把 DSH 的源码从 app.asar 解包到 reference/ 下，供阅读使用。
+"""一键把 DSH 的源码从 app.asar 解包到 reference/ 下。
+
+⚠️ 这份解出来的东西是给 **运行时** 用的（node_modules 的 junction 指向它），
+不是给**阅读**用的 —— 它是编译后的 JS，而且版本跟你装的 DSH 一致。
+
+想读真 TypeScript 源码和设计文档，去克隆官方仓库（需要网络/代理）：
+
+    git clone --depth 1 https://github.com/deepseek-ai/deepseek-harness.git \
+        reference/deepseek-harness
+
+那份有 22949 个文件，含 `vendor/cordis/src/*.ts`（真 TS）和
+`.agents/notes/`（4207 篇设计文档）。分工见 docs/source-reading-map.md 开头。
 
 用法：python scripts/extract-dsh-source.py [--force]
 

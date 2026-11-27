@@ -260,7 +260,8 @@ $t = $t.Replace('a','b')
 | 想知道 | 命令 |
 |---|---|
 | 整个项目的类型错误 | `npm run check` |
-| 框架某个类型怎么定义的 | 直接打开 `reference/dsh-packages/cordis/src/*.ts`（**有完整 TS 源码**） |
-| DSH 某个包的公开 API | 读该包的 `README.zh.md`（每个包都带中文文档） |
-| 某个 Service / Event 的确切方法 | 读 `reference/dsh-packages/dsh-tool-cordis/lib/types/api-catalog.js`（官方生成的 API 目录） |
-| 某个包在 DSH 里怎么接线 | 读 `reference/dsh-packages/dsh-base/cordis.patch.yml` 和 `dsh-web-app/cordis.patch.yml` |
+| 框架某个类型怎么定义的 | 打开 `reference/deepseek-harness/vendor/cordis/src/*.ts`（**真 TS 源码**） |
+| DSH 某个包的公开 API | 读该包的 `README.zh.md`（每个包都带中文文档），在 `reference/deepseek-harness/packages/<分组>/<包名>/` 下 |
+| 某个 Service / Event 的确切方法 | 读 `reference/deepseek-harness/packages/extensions/tool-cordis/src/api-catalog.ts`（生成器源码）<br>或 `reference/dsh-packages/dsh-tool-cordis/lib/types/api-catalog.js`（0.2.0 里已生成好的 609 KB 目录，更好搜） |
+| 某个包在 DSH 里怎么接线 | `reference/deepseek-harness/packages/bundle/base/cordis.patch.yml` 和 `packages/bundle/web-app/cordis.patch.yml` |
+| 某个设计为什么这么做 | `reference/deepseek-harness/.agents/notes/` —— 4207 篇设计文档，按 `archived/implemented/proposed/rejected` 分类，1402 篇有中文 |

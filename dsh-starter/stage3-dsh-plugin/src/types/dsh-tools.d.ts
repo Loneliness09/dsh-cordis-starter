@@ -23,8 +23,9 @@
  *      这里只保留入门必需的部分。
  *
  * 因此：这份垫片适合学习和验证逻辑，不适合当作 API 的唯一真相。
- * 查确切字段请用 `reference/dsh-packages/dsh-tools/README.zh.md`
- * 或 `dsh-tool-cordis/lib/types/api-catalog.js`（官方生成的 API 目录）。
+ * 查确切字段请用真源码 `reference/deepseek-harness/packages/core/tools/src/`，
+ * 或该包的 `README.zh.md`（在 `packages/core/tools/` 下），
+ * 或 `reference/dsh-packages/dsh-tool-cordis/lib/types/api-catalog.js`（0.2.0 里生成好的目录）。
  */
 
 // ---------------------------------------------------------------------------

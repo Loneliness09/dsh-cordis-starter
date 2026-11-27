@@ -10,6 +10,7 @@
     "types:framework": "node scripts/build-types.mjs",
     "setup": "npm run link && npm run types:framework",
     "check": "node toolchain/node_modules/typescript/bin/tsc -p tsconfig.json",
+    "fetch-source": "node scripts/fetch-source.mjs",
     "extract-source": "python scripts/extract-dsh-source.py",
 
     "s1:01": "node --experimental-strip-types --no-warnings stage1-typescript/01-values-and-types.ts",

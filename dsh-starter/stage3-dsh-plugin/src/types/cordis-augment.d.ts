@@ -12,8 +12,9 @@
  *   - 监听别的事件（agent/created / tools/pre-execute ...）
  * 就要按同样的方式在这里追加声明，否则 TypeScript 会报"属性不存在"。
  * 每个服务/事件的**真实签名**可以在这些地方查到：
- *   - `reference/dsh-packages/dsh-tool-cordis/lib/types/api-catalog.js`（官方生成的目录）
- *   - 对应包的 `README.zh.md`
+ *   - `reference/deepseek-harness/packages/<分组>/<包名>/src/`（真 TS 源码，最权威）
+ *   - `reference/dsh-packages/dsh-tool-cordis/lib/types/api-catalog.js`（0.2.0 里生成好的目录，609 KB，好搜）
+ *   - 对应包的 `README.zh.md`（在克隆的 `packages/<分组>/<包名>/` 下）
  */
 
 import type { ToolExecution, ToolExecutionResult, ToolRegistry } from '@deepseek-ai/dsh-tools'

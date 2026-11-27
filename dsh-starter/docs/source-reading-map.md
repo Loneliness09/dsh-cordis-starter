@@ -1,7 +1,24 @@
 # 源码阅读地图
 
 **先读哪个文件、每个文件该看什么、哪些地方容易读错。**
-所有行号对应 `../reference/dsh-packages/` 里的文件。
+
+路径都相对 **`../reference/deepseek-harness/`** —— GitHub 克隆的**真 TypeScript 源码**
+（`0.2.3-alpha.2`）。这一份是"读"用的；`../reference/dsh-packages/` 是 asar 解出的
+`0.2.0-rc.2` 编译产物，只用于"跑"（`node_modules` 的 junction 指向它）。
+
+> 📦 **这些链接需要先准备源码。** `reference/` 不入库，所以 clone 仓库或换机器后
+> 要先跑一次 `npm run fetch-source`（在没有源码的情况下，本文件里的路径链接
+> 全部指向空 —— GitHub 网页上点开会 404，这是预期的）。
+
+> ⚠️ **关于行号**
+> 表格第一列的行号是在 **`0.2.0-rc.2`** 上测的。克隆版 `0.2.3-alpha.2` 有漂移，
+> 最狠的 `fiber.ts` 差了近 90 行（754 → 842 行）。
+> 所以**定位请以第二列里的符号名为准**（`extend()`、`_refresh()` 这种，同名基本只有一处），
+> 按符号搜比按行号跳稳。
+> 常用锚点在克隆里的**确切行号**见文末[附录三](#anchor-table)。
+>
+> 两版之间还有 API 变动（比如 `Service.resolveConfig` 改名了），
+> 见文末[附录四](#version-diff)。
 
 阅读顺序不是字母序，而是**依赖序**：后面的文件建立在前面之上。
 按这个顺序读，每一步都只需要理解一个新概念。
@@ -32,7 +49,7 @@
 
 ---
 
-## 第 1 步：`context.ts`（146 行，15 分钟）
+## 第 1 步：`context.ts`（152 行，15 分钟）
 
 **读它得到**：Context 是什么、为什么它是 Proxy、三个子 context 构造器。
 
@@ -57,7 +74,7 @@
 
 ---
 
-## 第 2 步：`service.ts`（115 行，10 分钟）
+## 第 2 步：`service.ts`（125 行，10 分钟）
 
 **读它得到**：服务是什么、构造函数做了什么、什么是"可调用服务"。
 
@@ -69,7 +86,7 @@
 | 42-59 | 构造函数。三件事：① 解析服务名 ② **如果是可调用服务就换成 callable 对象**（45-52）③ `ctx.reflect.provide(name, self, check)`（57） |
 | 45-52 | JS 的一个巧妙用法：基类构造函数返回一个对象，派生类的 `this` 就变成那个对象。`createCallable` 让 `ctx.logger('name')` 这种"服务即函数"成立 |
 | 61-63 | `[Service.filter]` —— 服务自己当 thisArg 派发事件时，按 isolate 作用域过滤监听器 |
-| 86-102 | `[Service.resolveConfig]` —— intercept 配置怎么从根到近合并（`unshift` 保证根的先应用） |
+| 86-102 | `[Service.resolveConfig]` —— intercept 配置怎么从根到近合并（`unshift` 保证根的先应用）。⚠️ **克隆版改了名**：`[symbols.resolveConfig]` → `[symbols.resolveIntercept]`（克隆 `service.ts:99`），并新增 `[symbols.mergeIntercept]`（`:86`） |
 
 **和 Java 的对照**：Java 的 `@Autowired` 在容器启动时完成注入；
 Cordis 的服务注册是**构造函数的一个副作用**，而且它的生命周期绑在 fiber 上，
@@ -97,7 +114,7 @@ fiber 销毁就自动注销。所以 Cordis 里没有"Bean 定义"这种东西�
 
 ---
 
-## 第 4 步：`reflect.ts`（418 行，40 分钟）★ 最重要
+## 第 4 步：`reflect.ts`（458 行，40 分钟）★ 最重要
 
 **读它得到**：`ctx.x` 的完整解析规则。**读懂这个文件，Cordis 就没有黑魔法了。**
 
@@ -201,7 +218,7 @@ ctx.inject(['myService'], (inner) => {            // 在声明了依赖的作用
 
 ---
 
-## 第 5 步：`fiber.ts`（754 行，60 分钟）★ 第二大
+## 第 5 步：`fiber.ts`（842 行，60 分钟）★ 第二大
 
 **读它得到**：生命周期状态机、epoch 机制、effect 与清理顺序、配置校验。
 
@@ -291,7 +308,7 @@ _refresh() {
 
 ---
 
-## 第 6 步：`events.ts`（352 行，25 分钟）
+## 第 6 步：`events.ts`（375 行，25 分钟）
 
 | 行 | 看什么 |
 |---|---|
@@ -356,7 +373,7 @@ ctx.on("agent/pre-step", async ({ agent, messages, step, signal }, next) => {
 
 ---
 
-## 第 7 步：`logger.ts`（约 260 行，10 分钟）
+## 第 7 步：`logger.ts`（约 263 行，10 分钟）
 
 | 行 | 看什么 |
 |---|---|
@@ -368,7 +385,7 @@ ctx.on("agent/pre-step", async ({ agent, messages, step, signal }, next) => {
 
 ---
 
-## 第 8 步：`utils.ts`（约 280 行，20 分钟）
+## 第 8 步：`utils.ts`（约 297 行，20 分钟）
 
 | 行 | 看什么 |
 |---|---|
@@ -412,7 +429,7 @@ const raw = ctx.svc[symbols.original]   // 拿回原实例（utils.ts:176）
 
 ---
 
-## 第 9 步：`schemastery/src/index.ts`（约 960 行）
+## 第 9 步：`schemastery/src/index.ts`（约 962 行）
 
 只需要看**顶层导出和 `Schema.object` / `.default` / `.min` / `.max`** 的用法，
 以及它怎么实现 `~standard.validate` 这个 standard-schema 接口。
@@ -469,17 +486,17 @@ export { Config, apply, inject, name }
 
 | 我想知道… | 读这个 |
 |---|---|
-| `ctx.x` 为什么读不到 | `reflect.ts:135-171`（get handler）+ `:277-305`（provide） |
-| 插件为什么被重复执行 | `fiber.ts:611-623`（`_refresh` / epoch） |
-| 资源什么时候被清理、什么顺序 | `fiber.ts:415-561`（effect）+ `:675-696`（`_unload`） |
-| 事件为什么没拿到返回值 | `events.ts:194-196`（emit 丢弃返回值） |
-| waterfall 里的监听器为什么把关掉了 | `events.ts:234-243` + 检查它有没有 `return next()` |
-| 服务的配置从哪来 | `service.ts:86-102` + `context.ts:138-145`（intercept） |
-| 插件有哪几种写法 | `registry.ts:99-146`（`Plugin.Base` 的 5 个字段） |
-| DSH 装了哪些插件 | `../reference/dsh-packages/dsh-base/cordis.patch.yml` |
-| 工具的 schema 长什么样 | `../reference/dsh-packages/dsh-tools/README.zh.md` |
-| 某个服务/事件的确切签名 | `../reference/dsh-packages/dsh-tool-cordis/lib/types/api-catalog.js` |
-| 写插件的官方指导 | `../reference/dsh-packages/dsh-agent-preset/skills/cordis-plugin-development/` |
+| `ctx.x` 为什么读不到 | `reflect.ts` 的 `get` handler（克隆 176-233）+ `provide()`（克隆 313） |
+| 插件为什么被重复执行 | `fiber.ts` 的 `_refresh()`（克隆 639）/ epoch |
+| 资源什么时候被清理、什么顺序 | `fiber.ts` 的 `effect()`（克隆 445 起）+ `_unload()`（克隆 734） |
+| 事件为什么没拿到返回值 | `events.ts` 的 `emit()`（克隆 207）—— 丢弃返回值 |
+| waterfall 里的监听器为什么把关掉了 | `events.ts` 的 `waterfall()`（克隆 250）+ 检查它有没有 `return next()` |
+| 服务的配置从哪来 | `service.ts` 的 `[symbols.resolveIntercept]`（克隆 99）+ `context.ts` 的 `intercept()`（克隆 146） |
+| 插件有哪几种写法 | `registry.ts` 的 `Plugin.Base` 五个字段（克隆 100） |
+| DSH 装了哪些插件 | `../reference/deepseek-harness/packages/bundle/base/cordis.patch.yml` |
+| 工具的 schema 长什么样 | `../reference/deepseek-harness/packages/core/tools/README.zh.md` |
+| 某个服务/事件的确切签名 | 想读真 TS：`../reference/deepseek-harness/packages/extensions/tool-cordis/src/api-catalog.ts`<br>想直接查生成的目录：`../reference/dsh-packages/dsh-tool-cordis/lib/types/api-catalog.js`（0.2.0 独有） |
+| 写插件的官方指导 | `../reference/dsh-packages/dsh-agent-preset/skills/cordis-plugin-development/`（0.2.0 独有；0.2.3 已换成 `dsh-doc`） |
 
 ---
 
@@ -520,3 +537,126 @@ export { Config, apply, inject, name }
    waterfall 监听器（能改写，但依赖注册顺序）→ 替换整个组装。
    机制越强，你需要负责保留的"别人的贡献"就越多。
 3. **可调的值都放进 `Config`**，别硬编码。用户的 patch 层能跨版本存活。
+
+---
+
+<a id="anchor-table"></a>
+## 附录三：精确锚点表（克隆 `0.2.3-alpha.2` 实测）
+
+想直接跳行的话用这张表。**已在克隆上逐条核对**，不是推算的。
+文件都在 `../reference/deepseek-harness/vendor/cordis/src/` 下。
+
+### `context.ts`（152 行）
+
+| 符号 | 行 |
+|---|---|
+| `interface Context` | 16 |
+| `export class Context` | 42 |
+| `constructor()` | 73 |
+| `extend(meta` | 101 |
+| `isolate(name` | 126 |
+| `intercept(name` | 146 |
+
+### `service.ts`（125 行）
+
+| 符号 | 行 |
+|---|---|
+| `export abstract class Service` | 12 |
+| `static readonly init/check/invoke/metadata/extend/tracker` | 14-24 |
+| `mergeIntercept` / `resolveIntercept` 两个 symbol | 26 / 28 |
+| `constructor(protected ctx` | 45 |
+| `[symbols.mergeIntercept]` 实现 | 86 |
+| `[symbols.resolveIntercept]` 实现 | 99 |
+
+### `registry.ts`（337 行）
+
+| 符号 | 行 |
+|---|---|
+| `export namespace Plugin` | 98 |
+| `interface Base<T>`（5 个元数据字段） | 100 |
+| `export class RegistryService` | 195 |
+| `resolve(plugin: Plugin` | 222 |
+| `inject(inject: Inject` | 300 |
+| `plugin(plugin: Plugin` | 316 |
+
+### `reflect.ts`（458 行）
+
+| 符号 | 行 |
+|---|---|
+| `function isSpecialProperty` | 86 |
+| **`static handler`（Proxy 的全部 trap）** | **176** |
+| `get: (target, prop, ctx` | 177 |
+| `provide(name, value, check)` 实现 | 313 |
+| `notify(names` 实现 | 357 |
+
+### `fiber.ts`（842 行）
+
+| 符号 | 行 |
+|---|---|
+| `export function resolveConfig` | 80 |
+| `export type Effect`（5 种形状） | 113 |
+| `export const enum FiberState` | 177 |
+| `_checkImpl(name` | 344 |
+| `assertActive()` | 379 |
+| `effect(execute: () => Effect` | 445 |
+| `_getState()` | 602 |
+| `_updateState()` | 609 |
+| **`_refresh()`（epoch 机制）** | **639** |
+| `_setEpoch()` | 652 |
+| `resolveConfig(config)`（实例方法，旧名 `_resolveConfig`） | 698 |
+| `_reload()` | 703 |
+| `_unload()` | 734 |
+| `await()` | 776 |
+| `update(config: any` | 805 |
+
+### `events.ts`（375 行）
+
+| 符号 | 行 |
+|---|---|
+| `export function isBailed` | 12 |
+| `export type DispatchMode` | 31 |
+| `declare module './context.ts'`（挂到 Context 上） | 33 |
+| `dispatch(type: string` | 182 |
+| `parallel()` | 193 |
+| `emit(...args` | 207 |
+| `serial()` | 218 |
+| `bail(...args` | 232 |
+| **`waterfall(...args`（责任链）** | **250** |
+| `register(label`（监听器即 effect） | 267 |
+
+---
+
+<a id="version-diff"></a>
+## 附录四：`0.2.0-rc.2` → `0.2.3-alpha.2` 的已知差异
+
+我们手上有两套源码，对照着能看出这两版之间变了什么。
+**这不是完整的 changelog**，只列我在改文档时实际撞见、并且核对过的。
+
+### 文件规模
+
+| 文件 | 0.2.0-rc.2 | 0.2.3-alpha.2 |
+|---|---:|---:|
+| `context.ts` | 146 | 152 |
+| `service.ts` | 115 | 125 |
+| `registry.ts` | 337 | 337（没变） |
+| `reflect.ts` | 418 | 458 |
+| `fiber.ts` | 754 | 842 |
+| `events.ts` | 352 | 375 |
+| `logger.ts` | 约 260 | 263 |
+| `utils.ts` | 约 280 | 297 |
+
+### API 变动
+
+| 变了什么 | 0.2.0-rc.2 | 0.2.3-alpha.2 |
+|---|---|---|
+| Service 的 intercept 配置解析 | `Service.resolveConfig`（`unique symbol`） | **改名** `Service.resolveIntercept` |
+| —— | 无 | **新增** `Service.mergeIntercept` |
+| Fiber 的配置解析方法 | `_resolveConfig()`（私有） | `resolveConfig()`（**公开**，去掉下划线） |
+| Fiber 对外暴露的解析函数 | `resolveConfig(runtime, config)` | 同名，仍在（`fiber.ts:80`） |
+| 插件技能 | `cordis-plugin-development`（含模板） | **移除**，换成 `dsh-doc` 技能 |
+| 包数量 | 283 | 406（含 vendor） |
+
+> **这本身就是一个知识点**：框架的 API 会动。
+> 所以写文档时要把**符号名**而不是行号当锚点，把**版本号**写清楚。
+> 你以后给自己的 agent 写工具描述时也一样 —— 让模型按"符号名/文件名"定位，
+> 比让它记行号可靠得多。

@@ -20,7 +20,7 @@
  */
 
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -67,8 +67,23 @@ const verifyProfileDir = join(verifyHome, 'profiles', verifyProfileName)
 
 console.log('正在准备隔离环境…')
 rmSync(verifyRoot, { recursive: true, force: true })
-mkdirSync(join(verifyHome, 'profiles'), { recursive: true })
-cpSync(sourceProfile, verifyProfileDir, { recursive: true })
+mkdirSync(verifyProfileDir, { recursive: true })
+
+// ⚠️ 只复制**配置文件**，不要递归复制整个 profile 目录。
+//
+// 原来这里用的是 `cpSync(sourceProfile, verifyProfileDir, { recursive: true })`，
+// 一旦源 profile 里装了插件（`<profile>/node_modules/@local/...` 是目录 junction），
+// cpSync 就会在目标端重建 reparse point，而创建它需要
+// SeCreateSymbolicLinkPrivilege —— 报 `errno 1314 / ERROR_PRIVILEGE_NOT_HELD`。
+//
+// 而且复制 node_modules 本来就是多余的：bundle 从 dsh 安装目录解析，
+// 或者由下面的 install.mjs 在副本里自己建 junction。
+const PROFILE_FILES = ['package.json', 'cordis.yml', 'cordis.patch.yml', 'pnpm-workspace.yaml']
+for (const name of PROFILE_FILES) {
+  const source = join(sourceProfile, name)
+  if (existsSync(source)) copyFileSync(source, join(verifyProfileDir, name))
+}
+console.log(`  已复制 ${PROFILE_FILES.filter((n) => existsSync(join(sourceProfile, n))).join('、')}`)
 
 // 改 profile 名字：desktop 这个名字被 CLI 硬性拒绝，必须换一个
 const manifestPath = join(verifyProfileDir, 'package.json')

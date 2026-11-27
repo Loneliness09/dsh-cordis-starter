@@ -128,11 +128,9 @@ off() // 取消订阅：调用 on 返回的那个函数即可
 lifetime.emit('demo/ping', { at: Date.now() }) // 已经没有监听器了，不会有输出
 console.log('[3] 取消订阅后再次 emit，没有输出 → 证明 off() 生效')
 
-// 对照真实 Cordis 源码，同样的手法出现在：
-//   O:\DSH\Test\reference\dsh-packages\cordis\src\registry.ts
-//     declare module './context.ts' { export interface Context { plugin(...); inject(...) } }
-//   O:\DSH\Test\reference\dsh-packages\cordis\src\events.ts
-//     declare module './context.ts' { export interface Context { on(...); emit(...) } }
+// 对照真实 Cordis 源码，同样的手法出现在（路径相对参考克隆 reference/deepseek-harness/）：
+//   vendor/cordis/src/registry.ts  —— declare module './context.ts' { ... plugin / inject ... }
+//   vendor/cordis/src/events.ts    —— declare module './context.ts' { ... on / emit ... }
 // 读这两处，你会看到一模一样的模式——只是它们扩的是框架自己的 Context。
 
 // ---------------------------------------------------------------------------
