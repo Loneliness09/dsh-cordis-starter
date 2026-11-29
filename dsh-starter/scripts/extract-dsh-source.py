@@ -26,11 +26,30 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(HERE)
 REPO_ROOT = os.path.dirname(PROJECT_ROOT)
 
+
+def resolve_reference_dir(repo_root: str) -> str:
+    """定位 reference/ —— 它可能在仓库内，也可能是仓库的兄弟目录。
+
+    与 scripts/lib/reference-dir.mjs 保持同一套规则（那边有详细说明）：
+    layout A（单仓库 clone）在仓库内，layout B（本机工作区）在仓库外面。
+    """
+    candidates = [
+        os.path.join(repo_root, "reference"),
+        os.path.join(os.path.dirname(repo_root), "reference"),
+        os.path.join(os.path.dirname(os.path.dirname(repo_root)), "reference"),
+    ]
+    for candidate in candidates:
+        if os.path.isdir(candidate):
+            return candidate
+    # 都不存在 → 默认用"仓库的兄弟目录"，由调用方创建
+    return candidates[1]
+
+
 ASAR = os.path.join(
     os.environ.get("LOCALAPPDATA", r"C:\Users\Default\AppData\Local"),
     "Programs", "DeepSeek Harness", "resources", "app.asar",
 )
-DEST = os.path.join(REPO_ROOT, "reference", "dsh-packages")
+DEST = os.path.join(resolve_reference_dir(REPO_ROOT), "dsh-packages")
 
 # 这几个包要么巨大要么和学习插件开发无关；排掉能把 236 MiB 压到 26 MiB。
 EXCLUDE = ",".join([

@@ -70,13 +70,14 @@ import {
 } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { ASAR_NAME, repoRootFrom, resolveReferenceDir } from './lib/reference-dir.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const projectRoot = resolve(here, '..')
-const repoRoot = resolve(projectRoot, '..') // O:\DSH\Test
+const repoRoot = repoRootFrom(here)
 
-/** 解包出来的 DSH/Cordis 包所在目录。 */
-const referenceDir = join(repoRoot, 'reference', 'dsh-packages')
+/** 解包出来的 DSH/Cordis 包所在目录（reference/ 可能在仓库内或作为兄弟目录）。 */
+const referenceDir = join(resolveReferenceDir(repoRoot), ASAR_NAME)
 
 /**
  * 要挂的包 = reference 里的全部 @deepseek-ai 包。

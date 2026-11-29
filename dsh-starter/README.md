@@ -16,8 +16,18 @@ DSH 的源码有两份，分工明确 —— **读代码用克隆，跑代码用
 
 | 位置 | 形态 | 版本 | 用途 |
 |---|---|---|---|
-| [`../reference/deepseek-harness/`](../reference/deepseek-harness/) | **GitHub 克隆**：真 TS 源码 + 设计文档，22949 文件 | `0.2.3-alpha.2` | **读** —— 阅读地图、注释、流程图都基于这一份 |
-| [`../reference/dsh-packages/`](../reference/dsh-packages/) | 本机 `app.asar` 解出：编译后 JS，283 包 | `0.2.0-rc.2` | **跑** —— `node_modules` 里的 junction 指向它 |
+| `reference/deepseek-harness/` | **GitHub 克隆**：真 TS 源码 + 设计文档，22949 文件 | `0.2.3-alpha.2` | **读** —— 阅读地图、注释、流程图都基于这一份 |
+| `reference/dsh-packages/` | 本机 `app.asar` 解出：编译后 JS，283 包 | `0.2.0-rc.2` | **跑** —— `node_modules` 里的 junction 指向它 |
+
+> **为什么这里是代码字体、不是链接？**
+> 这两份源码**不在仓库里**（184 MB，由 `npm run fetch-source` 生成），
+> 而 Markdown 的相对链接只能指向仓库内的文件 —— 指向仓库外的写法
+> 在 GitHub 上点开是 404，换个克隆位置也会指错。
+> 所以全文的约定是：**仓库内的文件给链接，仓库外的只给路径**。
+>
+> 路径约定：`reference/` 默认在**本仓库的兄弟目录**（本机是 `O:\DSH\Test\reference\`）。
+> 单独 clone 本仓库时它会在克隆目录旁边；跑过 `npm run fetch-source` 即可，
+> 脚本会自动向上查找（仓库内、兄弟目录都支持）。
 
 克隆里最值得看的四处：
 
@@ -79,8 +89,8 @@ npm run types:framework
 
 准备完就是一步到位：`npm run fetch-source && npm run setup`
 
-> **为什么需要第 0 步？** 文档大量引用 `../reference/` 下的源码，但那份**不入库**
-> （184 MB，且可再生）。没有它，阅读地图、速查表、各阶段的注释链接全部指向空。
+> **为什么需要第 0 步？** 文档大量引用 `reference/` 下的源码，但那份**不入库**
+> （184 MB，且可再生）。没有它，阅读地图、速查表里提到的文件全都不存在。
 > `fetch-source` 会准备两份：`reference/deepseek-harness/`（读）和
 > `reference/dsh-packages/`（跑），分工见上表。
 >
@@ -330,11 +340,13 @@ dsh-starter/
 ├── node_modules/@deepseek-ai/     指向 reference/dsh-packages 的 junction（npm run link 产出）
 ├── toolchain/                     独立的 TypeScript + @types/node 安装点
 ├── scripts/
+│   ├── fetch-source.mjs           准备两份参考源码（克隆 + asar 解包，支持代理）
 │   ├── link-deps.mjs              建 junction
 │   ├── build-types.mjs            从框架 TS 源码生成 .d.ts
 │   ├── tsconfig.framework-types.json
 │   ├── asar_tool.py               读写 Electron app.asar 的工具
-│   └── extract-dsh-source.py      一键解包 DSH 源码
+│   ├── extract-dsh-source.py      一键解包 DSH 源码
+│   └── lib/reference-dir.mjs      reference/ 的定位逻辑（仓库内 / 兄弟目录都支持）
 ├── stage1-typescript/             5 个可运行示例
 ├── stage2-cordis/                 6 个可运行示例
 ├── stage3-dsh-plugin/             完整的可安装插件
@@ -351,15 +363,23 @@ dsh-starter/
     └── source-reading-map.md        源码阅读地图：先读哪个文件、为什么
 ```
 
-参考材料：
+参考材料（`reference/` **不在仓库里**，由 `npm run fetch-source` 生成）：
 
 ```
-O:\DSH\Test\
-├── dsh-starter\                        ← 本项目
-│   └── node_modules\@deepseek-ai\      junction（npm run link 产出）
-├── reference\dsh-packages\             从 app.asar 解出的 283 个 DSH/Cordis 包（含中文文档）
-│   └── node_modules\@deepseek-ai\      junction（第二套，给包之间的互相 import 用）
-└── research\                           插件加载机制的实测报告与配置树 dump
+O:\DSH\Test\                          ← 工作区根（不是 git 仓库，只是容器）
+├── dsh-cordis-starter\               ← 本仓库（项目一）
+│   ├── .git\
+│   ├── dsh-starter\                  ← 你在这里
+│   │   └── node_modules\@deepseek-ai\    junction（npm run link 产出）
+│   ├── research\                     插件加载机制的实测报告与配置树 dump
+│   ├── HANDOVER.md                   交接说明
+│   └── README.md
+├── reference\                        ← 共享，不入任何仓库（两个项目都读它）
+│   ├── deepseek-harness\             GitHub 克隆：真 TS 源码 + 设计文档【读】
+│   │   └── 22949 个文件
+│   └── dsh-packages\                 app.asar 解出：编译后 JS，283 包【跑】
+│       └── node_modules\@deepseek-ai\    junction（第二套，给包之间互相 import 用）
+└── agent-lab\                        ← 另一个项目（独立仓库，与本项目无代码依赖）
 ```
 
 > `reference\dsh-packages\node_modules\` 是 `npm run link` 建的第二套 junction，
@@ -368,27 +388,32 @@ O:\DSH\Test\
 > **`reference\` 本身更不能删** —— 它是数据本体，`dsh-starter\node_modules\@deepseek-ai\`
 > 里那 283 个条目只是指向它的 junction（占 0 字节）。两者不是重复的两份。
 > 真实的磁盘占用：`reference\dsh-packages` 26.7 MB，两处 node_modules 各 0 MB。
+>
+> 如果你把本仓库单独 clone 到别处（没有 `reference\` 这个兄弟目录），
+> `scripts/lib/reference-dir.mjs` 会依次向上找 `reference/`；
+> 都找不到就落在仓库的兄弟目录 —— 所以两种布局都能跑。
 
 ---
 
 ## 读完这些之后，下一步读什么
 
 按这个顺序，从"框架"走到"应用"。
-**路径都相对 `../reference/deepseek-harness/`**（真 TS 源码那一份）。
-⚠️ 没跑过 `npm run fetch-source` 的话，这些链接点开是空的 —— 见上面「为什么需要第 0 步」。
+**路径都相对 `reference/deepseek-harness/`**（真 TS 源码那一份，仓库外，见上）。
+没跑过 `npm run fetch-source` 的话这些文件不存在 —— 见上文「为什么需要第 0 步」。
+（同样只给路径、不做链接，原因见上文那个说明框。）
 
 | 顺序 | 读什么 | 能回答什么问题 |
 |---|---|---|
-| 1 | [`vendor/cordis/src/context.ts`](../reference/deepseek-harness/vendor/cordis/src/context.ts) | Context 是什么？`extend`/`isolate`/`intercept` 干什么用的？ |
-| 2 | [`vendor/cordis/src/service.ts`](../reference/deepseek-harness/vendor/cordis/src/service.ts) | Service 的构造契约、可调用服务、intercept 配置合并 |
-| 3 | [`vendor/cordis/src/registry.ts`](../reference/deepseek-harness/vendor/cordis/src/registry.ts) | `ctx.plugin` 怎么解析插件形态、Fiber 怎么建出来 |
-| 4 | [`vendor/cordis/src/reflect.ts`](../reference/deepseek-harness/vendor/cordis/src/reflect.ts) | **`ctx.x` 到底怎么解析的** —— 读权限规则、traceable Proxy |
-| 5 | [`vendor/cordis/src/fiber.ts`](../reference/deepseek-harness/vendor/cordis/src/fiber.ts) | 状态机、epoch 机制、effect 与清理顺序 |
-| 6 | [`vendor/cordis/src/events.ts`](../reference/deepseek-harness/vendor/cordis/src/events.ts) | 五种分发模式的确切实现 |
-| 7 | [`vendor/timer/src/index.ts`](../reference/deepseek-harness/vendor/timer/src/index.ts) | **一个完整、简短、地道的官方插件**长什么样 |
-| 8 | [`packages/deliverables/tool-present/src/index.ts`](../reference/deepseek-harness/packages/deliverables/tool-present/src/index.ts) | **DSH 工具插件的最小完整范例**（`Config` + `inject` + `apply` + `defineTool`） |
-| 9 | [`packages/bundle/base/cordis.patch.yml`](../reference/deepseek-harness/packages/bundle/base/cordis.patch.yml) | DSH 装了哪些插件、怎么分组的 |
-| 10 | [`packages/bundle/web-app/cordis.patch.yml`](../reference/deepseek-harness/packages/bundle/web-app/cordis.patch.yml) + `presets/` | agent preset 树、工具到底挂在哪 |
+| 1 | `vendor/cordis/src/context.ts` | Context 是什么？`extend`/`isolate`/`intercept` 干什么用的？ |
+| 2 | `vendor/cordis/src/service.ts` | Service 的构造契约、可调用服务、intercept 配置合并 |
+| 3 | `vendor/cordis/src/registry.ts` | `ctx.plugin` 怎么解析插件形态、Fiber 怎么建出来 |
+| 4 | `vendor/cordis/src/reflect.ts` | **`ctx.x` 到底怎么解析的** —— 读权限规则、traceable Proxy |
+| 5 | `vendor/cordis/src/fiber.ts` | 状态机、epoch 机制、effect 与清理顺序 |
+| 6 | `vendor/cordis/src/events.ts` | 五种分发模式的确切实现 |
+| 7 | `vendor/timer/src/index.ts` | **一个完整、简短、地道的官方插件**长什么样 |
+| 8 | `packages/deliverables/tool-present/src/index.ts` | **DSH 工具插件的最小完整范例**（`Config` + `inject` + `apply` + `defineTool`） |
+| 9 | `packages/bundle/base/cordis.patch.yml` | DSH 装了哪些插件、怎么分组的 |
+| 10 | `packages/bundle/web-app/cordis.patch.yml` + `presets/` | agent preset 树、工具到底挂在哪 |
 
 > **关于行号**：仓库在演进，行号会漂。阅读地图里给的是**符号锚点**
 > （`extend()`、`_refresh()` 这种），按符号搜索定位最稳；

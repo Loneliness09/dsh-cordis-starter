@@ -2,9 +2,10 @@
  * 准备两份参考源码。
  *
  * 为什么需要这个脚本？
- *   项目的文档大量引用 `../reference/` 下的源码（阅读地图、速查表、各阶段注释），
+ *   项目的文档大量引用 `reference/` 下的源码（阅读地图、速查表、各阶段注释），
  *   但 `reference/` **不入库**（26 + 158 MB，而且可以再生）。
- *   所以任何人 clone 这个仓库之后，文档里的链接全都是 404 —— 直到他跑过这个脚本。
+ *   所以任何人 clone 这个仓库之后，文档里提到的源码路径全都指向不存在的位置 ——
+ *   直到他跑过这个脚本。
  *
  * 它准备两份，用途不同：
  *
@@ -28,15 +29,17 @@ import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { ASAR_NAME, CLONE_NAME, repoRootFrom, resolveReferenceDir } from './lib/reference-dir.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const projectRoot = resolve(here, '..')
-const repoRoot = resolve(projectRoot, '..')
-const referenceDir = join(repoRoot, 'reference')
+const repoRoot = repoRootFrom(here)
+// reference/ 可能在仓库内，也可能是仓库的兄弟目录（本机工作区布局），所以向上找。
+const referenceDir = resolveReferenceDir(repoRoot)
 
 const REPO_URL = 'https://github.com/deepseek-ai/deepseek-harness.git'
-const CLONE_DIR = join(referenceDir, 'deepseek-harness')
-const ASAR_DIR = join(referenceDir, 'dsh-packages')
+const CLONE_DIR = join(referenceDir, CLONE_NAME)
+const ASAR_DIR = join(referenceDir, ASAR_NAME)
 
 // ---------------------------------------------------------------------------
 // 参数
@@ -184,10 +187,10 @@ const cloneOk = !skipClone ? results.find(([label]) => label.startsWith('上游�
 if (asarOk) {
   console.log('')
   if (cloneOk) {
-    console.log('两份都就绪：可以跑，文档里的 ../reference/... 链接也全部有效。')
+    console.log('两份都就绪：可以跑，文档里提到的源码路径现在全部有效。')
   } else {
     console.log('⚠️  可以跑（阶段 2/3 需要的 asar 那份已就绪），但**读**的那份没拿到：')
-    console.log('    阅读地图、速查表里指向 reference/deepseek-harness/ 的链接暂时是空的。')
+    console.log('    阅读地图、速查表里提到的 reference/deepseek-harness/ 文件暂时不存在。')
     console.log('    补上它（需要网络 + 代理）：')
     console.log('      node scripts/fetch-source.mjs --skip-asar --proxy http://127.0.0.1:7897')
   }

@@ -2,13 +2,17 @@
 
 **先读哪个文件、每个文件该看什么、哪些地方容易读错。**
 
-路径都相对 **`../reference/deepseek-harness/`** —— GitHub 克隆的**真 TypeScript 源码**
-（`0.2.3-alpha.2`）。这一份是"读"用的；`../reference/dsh-packages/` 是 asar 解出的
-`0.2.0-rc.2` 编译产物，只用于"跑"（`node_modules` 的 junction 指向它）。
+本文件里的路径都相对 **`reference/deepseek-harness/`**（真 TypeScript 源码，
+`0.2.3-alpha.2`）。`reference/` 在**仓库外面**，由 `npm run fetch-source` 生成 ——
+所以全文只用**代码字体给路径、不做 Markdown 链接**：指向仓库外的链接在 GitHub 上
+必然 404，换个克隆位置还会失效。
 
-> 📦 **这些链接需要先准备源码。** `reference/` 不入库，所以 clone 仓库或换机器后
-> 要先跑一次 `npm run fetch-source`（在没有源码的情况下，本文件里的路径链接
-> 全部指向空 —— GitHub 网页上点开会 404，这是预期的）。
+- `reference/deepseek-harness/` —— **读**用（真 TS + 4207 篇设计文档）
+- `reference/dsh-packages/` —— **跑**用（asar 解出的 `0.2.0-rc.2` 编译产物，
+  `node_modules` 的 junction 指向它）
+
+> 📦 **先准备源码再读。** 没跑过 `npm run fetch-source` 的话，下面提到的文件都不存在。
+> 想点开看，把路径复制到编辑器里；不要期待这里出现可点的链接。
 
 > ⚠️ **关于行号**
 > 表格第一列的行号是在 **`0.2.0-rc.2`** 上测的。克隆版 `0.2.3-alpha.2` 有漂移，
@@ -493,10 +497,10 @@ export { Config, apply, inject, name }
 | waterfall 里的监听器为什么把关掉了 | `events.ts` 的 `waterfall()`（克隆 250）+ 检查它有没有 `return next()` |
 | 服务的配置从哪来 | `service.ts` 的 `[symbols.resolveIntercept]`（克隆 99）+ `context.ts` 的 `intercept()`（克隆 146） |
 | 插件有哪几种写法 | `registry.ts` 的 `Plugin.Base` 五个字段（克隆 100） |
-| DSH 装了哪些插件 | `../reference/deepseek-harness/packages/bundle/base/cordis.patch.yml` |
-| 工具的 schema 长什么样 | `../reference/deepseek-harness/packages/core/tools/README.zh.md` |
-| 某个服务/事件的确切签名 | 想读真 TS：`../reference/deepseek-harness/packages/extensions/tool-cordis/src/api-catalog.ts`<br>想直接查生成的目录：`../reference/dsh-packages/dsh-tool-cordis/lib/types/api-catalog.js`（0.2.0 独有） |
-| 写插件的官方指导 | `../reference/dsh-packages/dsh-agent-preset/skills/cordis-plugin-development/`（0.2.0 独有；0.2.3 已换成 `dsh-doc`） |
+| DSH 装了哪些插件 | `reference/deepseek-harness/packages/bundle/base/cordis.patch.yml` |
+| 工具的 schema 长什么样 | `reference/deepseek-harness/packages/core/tools/README.zh.md` |
+| 某个服务/事件的确切签名 | 想读真 TS：`reference/deepseek-harness/packages/extensions/tool-cordis/src/api-catalog.ts`<br>想直接查生成的目录：`reference/dsh-packages/dsh-tool-cordis/lib/types/api-catalog.js`（0.2.0 独有） |
+| 写插件的官方指导 | `reference/dsh-packages/dsh-agent-preset/skills/cordis-plugin-development/`（0.2.0 独有；0.2.3 已换成 `dsh-doc`） |
 
 ---
 
@@ -544,7 +548,7 @@ export { Config, apply, inject, name }
 ## 附录三：精确锚点表（克隆 `0.2.3-alpha.2` 实测）
 
 想直接跳行的话用这张表。**已在克隆上逐条核对**，不是推算的。
-文件都在 `../reference/deepseek-harness/vendor/cordis/src/` 下。
+文件都在 `reference/deepseek-harness/vendor/cordis/src/` 下。
 
 ### `context.ts`（152 行）
 

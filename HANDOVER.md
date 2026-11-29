@@ -32,27 +32,38 @@
 
 ## 2. 文件地图
 
+仓库根是 `dsh-cordis-starter\`。它**不是工作区根** —— 工作区根是它的上一层：
+
 ```
-O:\DSH\Test\
-├── README.md                项目一的门面（GitHub 首页）
-├── HANDOVER.md              本文件
-├── LICENSE                  MIT
-├── dsh-starter/             项目主体（41 个入库文件）
-│   ├── stage1-typescript/   5 个可运行示例：值/类型 → 类 → 泛型 → 异步 → 声明合并
-│   ├── stage2-cordis/       6 个：Context/plugin → Service/inject → 事件 → effect → Config → 组合
-│   ├── stage3-dsh-plugin/   可安装插件 + 30 项冒烟测试 + 两个 verify 脚本
-│   ├── docs/                阅读地图（含精确锚点表 + 版本差异表）、DSH 架构、TS 速查
-│   └── scripts/             asar 解包、fetch-source、建 junction、生成 .d.ts
-├── research/                项目一的实测报告（64 KB）+ 配置树 dump
-└── reference/               ⚠️ 不入库。fetch-source 生成，184 MB
-    ├── deepseek-harness/    GitHub 克隆：真 TS 源码 + 4207 篇设计文档【读】
-    └── dsh-packages/        app.asar 解出：编译后 JS，283 包【跑】
+O:\DSH\Test\                       ← 工作区根（不是 git 仓库，只是容器）
+├── dsh-cordis-starter\            ← 本仓库（git 根在这里）
+│   ├── .git\
+│   ├── README.md                  项目一的门面（GitHub 首页）
+│   ├── HANDOVER.md                本文件
+│   ├── LICENSE                    MIT
+│   ├── dsh-starter/               项目主体（41 个入库文件）
+│   │   ├── stage1-typescript/     5 个可运行示例：值/类型 → 类 → 泛型 → 异步 → 声明合并
+│   │   ├── stage2-cordis/         6 个：Context/plugin → Service/inject → 事件 → effect → Config → 组合
+│   │   ├── stage3-dsh-plugin/     可安装插件 + 30 项冒烟测试 + 两个 verify 脚本
+│   │   ├── docs/                  阅读地图（含精确锚点表 + 版本差异表）、DSH 架构、TS 速查
+│   │   └── scripts/               asar 解包、fetch-source、建 junction、生成 .d.ts
+│   └── research/                  项目一的实测报告（64 KB）+ 配置树 dump
+├── reference\                     ⚠️ 不入任何仓库。fetch-source 生成，183 MB
+│   ├── deepseek-harness/          GitHub 克隆：真 TS 源码 + 4207 篇设计文档【读】
+│   └── dsh-packages/              app.asar 解出：编译后 JS，283 包【跑】
+└── agent-lab\                     另一个项目（独立仓库，与本项目无代码依赖）
 ```
+
+> **`reference/` 在仓库外面**（工作区根下，两个项目共享）。
+> `scripts/lib/reference-dir.mjs` 会依次向上找 `reference/`，
+> 所以"仓库内"和"仓库旁边"两种布局都能跑。
+> 文档因此**只用代码字体给路径、不做 Markdown 链接** —— 指向仓库外的链接
+> 在 GitHub 上必然 404，换克隆位置也会失效。
 
 **两条最重要的命令**：
 
 ```powershell
-cd dsh-starter
+cd dsh-cordis-starter/dsh-starter
 npm run fetch-source   # 准备两份源码（克隆失败不影响跑，见下）
 npm run setup          # 建 junction + 生成 .d.ts
 ```
@@ -159,7 +170,8 @@ npm run s3:check; npm run s3:build; npm run s3:smoke; npm run s3:verify; npm run
 1. **插件没装进任何真实 profile。** 加载验证跑在隔离 `DSH_HOME` 里；`install.mjs` 写好也测过，但装进用户自己的 profile 需要重启 DSH（会断开对话）。
 2. **只在 Windows 验证过。** `scripts/` 和两个 `verify-*.mjs` 依赖 junction、`dsh.cmd`、Windows 引号行为。
 3. **DSH 类型垫片是手写的。** `output.schema` 的类型没有约束，比真 API 宽松。
-4. **`reference/` 不入库**（184 MB，可再生）。文档里的 `../reference/...` 链接在没跑 `fetch-source` 时是空的 —— 这是**预期行为**，不是 bug。
+4. **`reference/` 不入库**（184 MB，可再生）。它在**仓库外面**（工作区根下），
+   文档只用代码字体给路径、不做链接，没跑 `fetch-source` 时那些文件不存在 —— 这是**预期行为**，不是 bug。
 5. **两套源码有版本差**：克隆 `0.2.3-alpha.2` vs 本机 asar `0.2.0-rc.2`。写文档时行号会漂，**以符号名为锚点**。
 
 ---
